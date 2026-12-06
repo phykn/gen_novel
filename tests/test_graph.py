@@ -16,9 +16,9 @@ class CheckGraphTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.write("README.md", "Read [index](graph/index.md).\n")
-        self.write("graph/index.md", "## Route\n[[route]] [[review]]\n## Pages\n[[route]] [[review]]\n")
-        self.write("graph/route.md", "Continue at [[index]].\n")
+        self.write("README.md", "Read [route](graph/route.md).\n")
+        self.write("graph/route.md", "## Route\n[[review]] [[input]]\n## Pages\n[[review]] [[input]]\n")
+        self.write("graph/input.md", "Back to [[route]].\n")
         self.write("graph/review.md", "Run [trials](../eval/scenes.md).\n")
         self.write("eval/scenes.md", "Start from [README](../README.md).\n")
         (self.root / "scripts").mkdir()
@@ -54,8 +54,8 @@ class CheckGraphTests(unittest.TestCase):
         self.check("README.md: missing graph page [[missing]]")
 
     def test_missing_markdown_target(self):
-        self.write("graph/route.md", "[[index]] and [source](missing.md#part).\n")
-        self.check("graph/route.md: missing file missing.md#part")
+        self.write("graph/input.md", "[[route]] and [source](missing.md#part).\n")
+        self.check("graph/input.md: missing file missing.md#part")
 
     def test_broken_eval_links(self):
         self.write("eval/scenes.md", "Use [source](missing.md) and [[missing]].\n")
@@ -70,22 +70,22 @@ class CheckGraphTests(unittest.TestCase):
         self.write("eval/more/trial.md", "Try another scene.\n")
         self.check("eval/more/trial.md: no link from graph maintenance guidance")
 
-    def test_registration_is_required_in_each_index_section(self):
+    def test_registration_is_required_in_each_route_section(self):
         for section in ("Route", "Pages"):
             with self.subTest(section=section):
-                sections = {"Route": "[[route]] [[review]]", "Pages": "[[route]] [[review]]"}
-                sections[section] = "[[route]]"
-                self.write("graph/index.md", "\n".join(f"## {key}\n{value}" for key, value in sections.items()))
-                self.check(f"graph/index.md: [[review]] is absent from {section}")
+                sections = {"Route": "[[review]] [[input]]", "Pages": "[[review]] [[input]]"}
+                sections[section] = "[[input]]"
+                self.write("graph/route.md", "\n".join(f"## {key}\n{value}" for key, value in sections.items()))
+                self.check(f"graph/route.md: [[review]] is absent from {section}")
 
-    def test_missing_index_section(self):
-        self.write("graph/index.md", "## Route\n[[route]] [[review]]\n")
-        self.check("graph/index.md: missing Pages section")
+    def test_missing_route_section(self):
+        self.write("graph/route.md", "## Route\n[[review]] [[input]]\n")
+        self.check("graph/route.md: missing Pages section")
 
-    def test_missing_entrypoints(self):
-        (self.root / "graph/index.md").unlink()
+    def test_missing_entrypoint(self):
         (self.root / "graph/route.md").unlink()
-        self.check("graph/index.md: missing entrypoint", "graph/route.md: published entrypoint must link to [[index]]")
+        self.write("graph/input.md", "Back.\n")
+        self.check("graph/route.md: missing entrypoint")
 
     def test_missing_readme(self):
         (self.root / "README.md").unlink()
@@ -104,29 +104,28 @@ class CheckGraphTests(unittest.TestCase):
 ~~~markdown
 [[another-example]]
 ~~~
-Read [index](graph/index.md).
+Read [route](graph/route.md).
 """)
         self.check()
 
     def test_code_examples_cannot_register_pages(self):
-        self.write("graph/index.md", "## Route\n[[route]] `[[review]]`\n## Pages\n[[route]] [[review]]\n")
-        self.check("graph/index.md: [[review]] is absent from Route")
+        self.write("graph/route.md", "## Route\n[[input]] `[[review]]`\n## Pages\n[[input]] [[review]]\n")
+        self.check("graph/route.md: [[review]] is absent from Route")
 
     def test_code_formatted_link_labels_keep_their_targets(self):
         self.write("README.md", "Read [`missing.md`](missing.md).\n")
         self.check("README.md: missing file missing.md")
 
-    def test_code_examples_cannot_supply_entrypoint_or_eval_link(self):
-        self.write("graph/route.md", "Example: `[[index]]`\n")
+    def test_code_examples_cannot_supply_eval_link(self):
         self.write("graph/review.md", "```md\n[trial](../eval/scenes.md)\n```\n")
-        self.check("graph/route.md: published entrypoint must link to [[index]]", "eval/scenes.md: no link from graph maintenance guidance")
+        self.check("eval/scenes.md: no link from graph maintenance guidance")
 
     def test_aliases_fragments_and_external_links(self):
-        self.write("README.md", "[[index#Route|start]] [route](graph/route.md#role) [local](#start) [web](https://example.com)\n")
+        self.write("README.md", "[[route#Route|start]] [route](graph/route.md#role) [local](#start) [web](https://example.com)\n")
         self.check()
 
-    def test_crlf_index_and_subheadings(self):
-        (self.root / "graph/index.md").write_bytes(b"## Route\r\n### Start\r\n[[route]] [[review]]\r\n## Pages\r\n[[route]] [[review]]\r\n")
+    def test_crlf_route_and_subheadings(self):
+        (self.root / "graph/route.md").write_bytes(b"## Route\r\n### Start\r\n[[review]] [[input]]\r\n## Pages\r\n[[review]] [[input]]\r\n")
         self.check()
 
 

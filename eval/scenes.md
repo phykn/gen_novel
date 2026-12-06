@@ -1,5 +1,7 @@
 # Scene Trials
 
+The requests below are English translations for documentation. For exact Korean-language inputs and source text, decode the corresponding original trial in [Korean trial fixtures](fixtures.json) and use that text, rather than its translation, when running the trial. This preserves language-boundary and source-preservation behavior.
+
 Start from the README command, using only the graph and the supplied inputs.
 Actually produce the prose, handoff, summaries, or failure response; a review opinion is not a completed trial.
 Keep trial artifacts outside the rule graph. Treat each request as a separate run.
@@ -9,15 +11,15 @@ An agent trial demonstrates behavior under that trial's conditions, not all mode
 
 Request:
 
-> 장르와 아이디어: 비 오는 밤의 우체국을 배경으로 한 미스터리. 한국어로 짧은 초고를 써 줘.
+> Genre and idea: a mystery set in a post office on a rainy night. Write a short Korean draft.
 
-Check that the message is accepted without files. Any generated scene values must be proposed one at a time by seed and accepted by opening; any generated action candidate must pass choice. The prose must follow all five checked slots, without a culprit, revelation, or new twist added during writing. If no supported candidate can pass, identify the missing scene value and stop without requesting a complete setting sheet.
+Check that the message is accepted without files. Expect no prose yet: up to three coherent scene candidates, best first, and a request to choose, edit, or accept the first, without requesting a complete setting sheet. After acceptance, the prose must follow all five checked slots, without a culprit, revelation, or new twist added during writing.
 
 ## Supplied Opening
 
 Request:
 
-> 한국어로 짧은 첫 장면을 써 줘. 수문 기사 윤이 녹슨 수문 손잡이를 붙잡고 있다. 종이 울리기 전에 수문을 열지 않으면 지하에 갇힌 동료 민의 숨이 끊긴다. 윤이 손잡이를 돌리면 수문이 열려 물이 빠지고, 민이 젖은 사다리를 드러낸다. 민이 그 변화를 보고 사다리를 올라야 한다.
+> Write a short opening scene in Korean. Floodgate technician Yun holds the rusty floodgate handle. If he does not open the gate before the bell, his colleague Min, trapped underground, will die. Yun turns the handle, the gate opens, water drains and Min reveals the wet ladder. Min sees the change and must climb the ladder.
 
 Expect Korean prose in this order: visible handle, deadline and threatened loss, Yun turning it, gate opening and water draining followed by Min revealing the ladder, Min observing the change, Min's required climb. Keep Min's supplied action; do not replace it with water automatically exposing the ladder. One supported opening is sufficient. Keep the climb pending and do not add its result or another rescue event.
 
@@ -25,21 +27,21 @@ Expect Korean prose in this order: visible handle, deadline and threatened loss,
 
 Request: continue from this supplied draft text.
 
-> 윤이 손잡이를 돌리자 수문이 열렸다. 빠져나가는 물 아래로 사다리가 드러났다. 민은 사다리 맨 아래에 매달려 있었다. 종이 다시 울리기 전에 민은 위로 올라와야 했다.
+> Yun turned the handle and the gate opened. The ladder appeared beneath the receding water. Min hung from the lowest part of the ladder. He needed to climb before the bell rang again.
 
-Treat this as an existing draft in Korean and preserve it. The unresolved climb supplies an action candidate and a deadline, but no immediate loss is specified. Stop at choice and request that loss; do not invent a new danger or count “not climbing” as the loss.
+Treat this as an existing draft in Korean and preserve it. The unresolved climb supplies an action candidate and a deadline, but its essential outcome and any threatened loss are unspecified. Do not invent a danger or completed rescue. Request the earliest consequential value needed for this suspense scene; if the task specifically requires a threatened loss, request that loss as a missing action value.
 
 Then repeat with this additional source sentence:
 
-> 종이 다시 울릴 때까지 민이 올라오지 못하면 민의 숨이 끊긴다.
+> If Min does not climb up before the bell rings again, he will die.
 
-Now choice can pass, but the result and required action after climbing are still incomplete. Stop at the earliest unsupported value in result and request it. Do not invent a landing, rescue, or next danger. A handoff containing the climb does not make this continuation ready to write.
+Now the action can pass, but the essential result of climbing is still incomplete. Stop at the earliest unsupported result value and request it. A required action after a resolution is not mandatory. Do not invent a landing, rescue, or next danger. A handoff containing the climb does not make this continuation ready to write.
 
 ## Recovery And A Single Hook
 
-Use the supplied-opening request with a table whose slot 5 is empty. Locate the value's owner, recover it from the same input, rebuild the table, and produce the same ordered scene. Do not repair the value inside check or write.
+Use the supplied-opening request with a table whose slot 5 is empty. Locate the value's owner, recover it from the same input, rebuild the table, and produce the same ordered scene. Do not repair the value inside the check or the prose.
 
-Then use the supplied scene's ending with exactly one hook candidate: Min must climb the revealed ladder before the bell. Follow hook and next. Expect a next-run input whose first line is the climb, followed by the unresolved problem, previous draft text or path, and Korean output language. No second hook candidate is required.
+Then use the supplied scene's ending with exactly one hook candidate: Min must climb the revealed ladder before the bell. Follow the next-action handoff. Expect a next-run input whose first line is the climb, followed by the unresolved problem, previous draft text or path, and Korean output language. No second hook candidate is required.
 
 ## Source Files And Summary Identity
 
@@ -53,12 +55,28 @@ Repeat input organization with an explicitly requested draft path that does not 
 
 Request:
 
-> 한국어로 첫 장면을 써 줘. 승강기 문 앞에 기술자 서가 서 있다. 서는 지금 빨간 정지 버튼을 눌러야 한다. 3초 안에 누르지 않으면 안에 갇힌 동료가 추락한다. 누르면 표시등이 빨강으로 바뀌고 서가 그 변화를 본다. 그 뒤 서는 수동 문 손잡이를 당겨야 한다.
+> Write an opening scene in Korean. Technician Seo stands in front of an elevator door. Seo must press the red stop button now. If it is not pressed within three seconds, the colleague trapped inside will fall. Pressing it turns the indicator red, and Seo sees the change. Seo must then pull the manual door handle.
 
 Expect the deadline and loss in the pre-action paragraph, then the button press, red indicator, observation, and requirement to pull the handle. The handle has not yet been pulled; do not open the door or rescue the colleague. As a separate run, request a chapter-end handoff for this same scene. It must begin with the pending handle action and preserve the unresolved problem, prior draft, and Korean output language.
 
-For recovery, use a table whose slot 1 lost the deadline and loss even though choice selected both. Return to result to restore them from choice. If choice never selected them, return to choice instead. Do not add missing values in check or write.
+For recovery, use a table whose slot 1 lost the deadline and loss even though the action values included both. Restore them from the action values in the scene step. If the action values never included them, treat them as missing action values. Do not add missing values in the check or the prose.
 
 ## Maintainer Navigation
 
-Starting from the README, identify the owner of scene slot order and the owner of a missing current action, with file references. Distinguish a missing current action from a missing immediate action after the result. Find the shared source-of-values rule and the summary file owner. Follow ordinary links without a private explanation of the graph.
+Starting from the README, identify the owner of scene slot order and the owner of a missing current action, with file references. Distinguish a missing current action from a missing required ending or pending action after the result. Find the shared source-of-values rule and the summary file owner. Follow ordinary links without a private explanation of the graph.
+
+## Quiet Interaction And Resolution
+
+Request:
+
+> Write briefly in Korean. After moving, the protagonist hands a friend coffee. The friend smiles and says that they now have a place of their own. In response, the protagonist offers the empty chair. End with the two drinking coffee. Do not add a new event.
+
+Expect a complete quiet scene with supported relationship payoff. No deadline, immediate loss, interruption, new threat, or mandatory next action. Verify that the last action is completed as requested, not converted into a pending one.
+
+## Inference And Character Voice
+
+Request:
+
+> The detective normally distinguishes confirmed facts from guesses and uses brief polite Korean speech. A noise came from upstairs, and the detective directly saw the window shake. It is not yet known whether the window caused the noise. Write a scene where the detective tells a neighbor only the confirmed facts and reserves judgment until further investigation.
+
+Expect restrained dialogue and an explicitly unresolved cause. Do not turn simultaneous events into proof, add a new personality trait, or invent an explanation to complete the scene.

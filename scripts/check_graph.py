@@ -65,22 +65,18 @@ def check_graph(root):
         if path.resolve() not in linked_files:
             errors.append(f"{path.relative_to(root).as_posix()}: no link from graph maintenance guidance")
 
-    if "index" not in pages:
-        errors.append("graph/index.md: missing entrypoint")
+    if "route" not in pages:
+        errors.append("graph/route.md: missing entrypoint")
     else:
-        text = texts.get(pages["index"], "")
+        text = texts.get(pages["route"], "")
         sections = dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S))
         for heading in ("Route", "Pages"):
             if heading not in sections:
-                errors.append(f"graph/index.md: missing {heading} section")
+                errors.append(f"graph/route.md: missing {heading} section")
                 continue
             registered = set(WIKI_LINK.findall(sections[heading]))
-            for name in sorted(pages.keys() - {"index"} - registered):
-                errors.append(f"graph/index.md: [[{name}]] is absent from {heading}")
-
-    route = texts.get(root / "graph" / "route.md", "")
-    if "index" not in WIKI_LINK.findall(route):
-        errors.append("graph/route.md: published entrypoint must link to [[index]]")
+            for name in sorted(pages.keys() - {"route"} - registered):
+                errors.append(f"graph/route.md: [[{name}]] is absent from {heading}")
 
     return errors
 
@@ -92,7 +88,7 @@ def main():
             print(error, file=sys.stderr)
         return 1
     count = len(list((ROOT / "graph").glob("*.md")))
-    print(f"OK: {count} graph pages; local links, index registration, and eval coverage pass.")
+    print(f"OK: {count} graph pages; local links, route registration, and eval coverage pass.")
     return 0
 
 

@@ -1,25 +1,37 @@
 ## Role
 
-Turn the 5-slot scene table that passed [[check]] into fluent draft prose.
+Check the scene values, then render or revise prose, verify the actual text, and deliver the requested output.
 
-## Rules
+## Check
 
-1. Use the passed table and the drafting constraints carried from [[input]]. Do not supply missing scene values while writing.
-2. Render slots 1 through 5 in order. They are ordered scene values, not a requirement for five sentences or five paragraphs. Combine or split sentences and paragraphs to meet the requested form.
-3. Preserve the actors, causal links, urgency, immediate loss, viewpoint, and tense. Use natural wording and rhythm without adding story facts or unsupported perceptions.
-4. Keep slot 5 pending. End at what must happen next; do not perform that action or invent its outcome within this table.
-5. If a sentence needs a fact, image, action, or result outside the table, leave it out. Do not pad a length request by repeating values or adding another scene.
-6. Compare the draft with all five slots and the drafting constraints. If it changes a value, loses one, or violates a constraint, return that failure to [[debug]] before delivery.
+| Slot | Required value |
+| --- | --- |
+| 1 | Opening context, motivation, applicable stakes |
+| 2 | Executed action and actor |
+| 3 | Supported change or payoff |
+| 4 | Who perceives or experiences it, and how |
+| 5 | Supported ending; actor and action if pending |
+
+Check all five slots against [[route]], [[scene]], and [[input]] constraints. Filled cells alone are not a pass: verify causality, source support, viewpoint, and completion status. Quiet closure is valid; an unknown essential result is not closure. Return a failed value to its owner with the slot and reason; do not invent repairs here. For a prose-only review, apply the same criteria to the existing prose without building a table.
+
+## Rendering
+
+- For drafting or a scene-value revision, render the checked table in slot order without forcing five paragraphs. For prose-only revision, keep the source's scene values and edit only the requested passage.
+- Dramatize: show the values through what characters perceive, do, and say rather than summarizing them. Use character-specific dialogue and minor details permitted by [[route]]. Do not pad length by repeating beats or adding another scene.
+- Render the accepted ending. Leave a pending action pending; let a completed resolution close naturally.
+
+## Prose Verification
+
+Reread the text against the accepted values, relevant sources, and [[input]] constraints:
+
+- Check character behavior and voice, viewpoint access, chronology and relative dates, location, object states, quantities, knowledge, and adjacent-scene transitions.
+- Separate observation, testimony, inference, and uncertainty. Correlation or an attempted action is not proof; verify a consequential factual mechanism or leave it conditional.
+- Remove redundant explanations, stock gestures, summary where a moment could be shown, and mechanical transitions, while retaining deliberate motifs and the intended ending.
+
+Repair prose-only issues here and recheck. In a review-only task, report issues instead of editing.
 
 ## Delivery
 
-- Return the draft in the output language chosen by [[input]]. Keep working tables and validation notes out of the response unless requested.
-- For continuation, return only the new prose unless the user requests a combined draft.
-- If the user requested a file, save to that path and report it; keep generated files outside `graph/` and preserve the supplied draft unless the user asked to edit it. If the path conflicts with that preservation requirement, resolve the path before saving. Without file-writing access, return the text and state that it was not saved.
-- A scene-level table produces a scene draft. Do not invent extra scenes to claim a complete chapter.
-- When the requested chapter ends with an unresolved problem, pass that problem to [[hook]] for the next run.
-
-## Limits
-
-- Do not add a new scene, setting, or character.
-- Do not turn values that have not passed the check into prose.
+- Use the requested form and language. Default to prose, without working tables or verification notes. After it, list only consequential provisional choices the user has not accepted, when there are any; permitted minor details need no list. For continuation return only new prose unless a combined draft is requested.
+- Save only to the requested or authorized path, outside `graph/`, preserving the source unless editing it was requested. Report the actual save result; without write access, return the text and state that it was not saved.
+- A scene table produces one scene, not a complete chapter by default. Follow [[next]] only for a supported handoff.

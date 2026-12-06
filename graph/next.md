@@ -1,24 +1,13 @@
 ## Role
-Choose one first action for the next chapter from one or more hook candidates.
+
+Derive and deliver a next-chapter first-action handoff from an unresolved ending, without inventing a new hook.
 
 ## Rules
 
-1. Start with the first candidate left by [[hook]].
-2. If there is no unresolved problem, move to the next candidate.
-3. If there is no first required action and actor, or that action has already been completed, move to the next candidate.
-4. Choose the action from the first candidate that passes.
-5. Take the action name only from words inside the candidate.
-6. Leave the required action and actor as the first line of the next chapter input, followed by the unresolved problem, its supported urgency and loss (or the fact that they are missing), and the previous draft's location or text. Keep the output language and drafting constraints from [[input]].
-7. If no candidate passes, leave a failure reason for [[debug]].
+1. Identify problems still unresolved in the delivered prose or accepted scene values. Slot 5 in [[write]] can supply a pending action; a completed payoff may need no handoff.
+2. For each, identify the blocked goal and who must do what first. Keep only stakes that still apply under [[route]]. Drop a problem without a supported first action, and prefer problems revealed late in the chapter. One candidate is enough.
+3. Choose the first candidate with an uncompleted action by an identified actor, in its own wording.
+4. Put the pending action and actor first, then the unresolved problem, applicable stakes or what is unspecified, the previous draft's location or text, and the [[input]] output constraints.
+5. If none passes, report why. That is not a drafting failure unless a handoff was requested.
 
-## Leave
-
-- Unresolved problem
-- Next chapter's first action
-- Supported urgency and loss, or what is still missing
-- Previous draft location or text, output language, and drafting constraints for [[input]]
-
-## Limits
-
-The handoff selects a pending action, not a completed event or a guaranteed result.
-The next run still follows [[input]], [[opening]], [[choice]], [[result]], and [[check]] before drafting. A selected hook does not bypass their requirements.
+The handoff is input to a later run through [[route]], not a guaranteed result or permission to skip validation.
